@@ -3,7 +3,7 @@ Vagrant.configure("2") do |config|
   config.vm.box_url = "https://portal.cloud.hashicorp.com/vagrant/discover/bento/debian-13"
 
   # VM 1
-  config.vm.define "tat-nguy" do |tat|
+  config.vm.define "tat-nguyS" do |tat|
     tat.vm.hostname = "Server"
     tat.vm.network "private_network", ip: "192.168.56.110"
     tat.vm.provider :virtualbox do |vb|
@@ -13,7 +13,7 @@ Vagrant.configure("2") do |config|
   end
 
   # VM 2
-  config.vm.define "hadrien" do |hadrien|
+  config.vm.define "hduflosSW" do |hadrien|
     hadrien.vm.hostname = "ServerWorker"
     hadrien.vm.network "private_network", ip: "192.168.56.111"
     hadrien.vm.provider :virtualbox do |vb|
