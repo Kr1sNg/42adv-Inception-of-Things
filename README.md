@@ -89,12 +89,88 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
 
 ### minikube
 
-- Install
 - Commands:
-  - minikube start
+  - minikube start --container-runtime=docker
   - minikube status
-  
+  - minikube dashboard
+  - minikube stop
+  - minikube delete
 
+### kubectl - `k`
+
+- set alias: `echo 'alias k=kubectl' >>~/.bashrc`
+- config file: `cat ~/.kube/config`
+- Commands:
+  - k config view
+  - k cluster-info
+  - k get nodes : to have nodes running in cluster
+  - k describe node <node-name> : to have details about a node
+  - k cordon <node-name> : to stop a node (Status: Ready,SchedulingDisabled)
+  - k uncordon <node-name> : to bring node back online (Status: Ready)
+
+- To get more info
+  - k api-resouces
+  - k explain service
+  - k explain deployment
+
+- Namespace & Creating / Handeling resources:
+  - k get namespace
+  - k create namespace <new-namespace>
+  - k describe namespace prod
+  - k delete namespace <namespace>
+  - k create -f <manifest-file.yml>
+
+- CoreDNS is a DNS server that serves as the Kubernetes cluster DNS
+
+- Deploy simple app
+  - k get pods
+  - k get pods -n <namespace> (specific pods running in that namespace)
+  - k get pods --all-namespaces
+  - kubectl create deployment hello-node (-n <namespace>) --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- /agnhost netexec --http-port=8080 
+  - k get events : to get everything happenning in kube
+  - k describe deploy hello-node -n dev
+  - kubectl get endpoints hello-node -n dev
+
+  - k get deployments.apps
+  - k get replicasets.apps
+  - k describe pod <pod-name>
+  - kubectl delete deployment hello-node -n dev
+
+- How to access to this app on this pod from outside? => We need Create Service in front of this pod, to access service and service can load balance connections to the containers in this pod:
+  - k expose deployment hello-node --type=LoadBalancer --port=8080 (-n dev)
+  - k get services (-n dev)
+  
+  - minikube service hello-node (-n dev) : Run service
+
+- Apply manifest-file to deployment
+  - k apply -f v1.yml
+
+- When change ConfigMap, should change also its name: `name: myconfigmap.v1.1`, to help deployment configures new change
+
+- Set amount of resource that pods can consume with request / limit
+
+- Troubleshoots :
+  - k logs -f -l app=<name in selector/matchLabels/app>
+
+- Rollout
+  - k rollout restart deployment mydeployment
+
+- Drain all pods of a node
+  - k cordon minikube
+  - k drain minikube --ignore-daemonsets=true --force --delete-emptydir-data
+- To bring that node back:
+  - k uncordon minikube
+
+- Build docker image inside a node
+  - minikube image build -t name:1.0 . (in same folder with Dockerfile)
+  - minikube image ls
+  - minikube image rm <image-name>
+
+### k3s
+
+- Install: `curl -sfL https://get.k3s.io | sh -`
+- Using: `sudo systemctl status k3s`
+- Stop: `sudo systemctl stop k3s`
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 

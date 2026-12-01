@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mywebapp
+  labels:
+    app: myWebApp
+spec:
+  ports:
+  - port: 80
+    protocol: TCP
+    name: http
+  selector:
+    app: myWebApp
+    tier: frontend
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: myconfigmap.v1.1
+data:
+  BG_COLOR: '#12181b'
+  FONT_COLOR: '#FFFFFF'
+  CUSTOM_HEADER: 'Customized with a ConfigMap!'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mydeployment
+  labels:
+    app: myWebApp
+    tier: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myWebApp
+      tier: frontend
+
+  template:
+    metadata:
+      labels:
+        app: myWebApp
+        tier: frontend
+    spec: # Pod spec
+      containers:
+      - name: mycontainer
+        image: mywebapp:1.0
+        imagePullPolicy: Never      # never try to pull from Docker Hub
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name: myconfigmap.v1.1
+        resources:
+          requests:
+            memory: "16Mi"
+            cpu: "50m"  # 500milliCPUs (1/2 CPU)
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
