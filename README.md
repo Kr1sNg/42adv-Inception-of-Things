@@ -6,6 +6,8 @@ Kubernetes from a developer's perspective
 
 Vagrant is an open-source command-line tool created by HashiCorp for building, configuring, and managing portable virtual machine (VM) development environments.
 
+Run Vagrant directly on Windows is more recommended that run it inside WSL, because virtualization providers (like VirtualBox or Hyper-V) run on the Windows host, Vagrant inside WSL still has to bridge back to Windows.
+
 ### Vagrantfile
 
 ```
