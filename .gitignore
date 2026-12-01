@@ -1,0 +1,49 @@
+# ==========================================
+# Vagrant
+# ==========================================
+.vagrant/
+*.box
+
+# ==========================================
+# Kubernetes / K3s / Minikube
+# ==========================================
+# Cluster credentials and local configs (CRITICAL: contains private keys/tokens)
+kubeconfig
+*.kubeconfig
+.kube/
+config
+
+# Minikube local state
+.minikube/
+
+# K3s local tokens, keys, and state
+node-token
+*.crt
+*.key
+*.pem
+k3s.yaml
+
+# ==========================================
+# Docker & Docker Compose
+# ==========================================
+# Local environment overrides & secrets
+.env
+.env.local
+.env.*.local
+docker-compose.override.yml
+
+# Local mounted volumes or persistent database data
+data/
+volumes/
+*.db
+*.sqlite
+
+# ==========================================
+# General & OS / Editor Files
+# ==========================================
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

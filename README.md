@@ -2,6 +2,14 @@
 
 Kubernetes from a developer's perspective
 
+## Vocabulary
+
+- `Kubernetes (K8s)`: an orchestrator. You describe what you want in YAML ("3 copies of this container, reachable on port 80"), and it keeps reality matching that description: it restarts crashed containers, reschedules them, and so on.
+- `K3s`: a lightweight Kubernetes distribution from Rancher. It is a single binary that bundles Traefik (an ingress controller), CoreDNS, a local storage provisioner, and kubectl. It is ideal for small VMs.
+- `K3d`: K3s running inside Docker containers. Each "node" is a container, not a VM. A cluster takes seconds to create and destroy.
+- `Vagrant`: "infrastructure as code" for VMs. A Vagrantfile describes machines (box, CPU, RAM, network, provisioning scripts), and vagrant up builds them reproducibly.
+
+
 ## Vagrant
 
 Vagrant is an open-source command-line tool created by HashiCorp for building, configuring, and managing portable virtual machine (VM) development environments.
@@ -27,7 +35,7 @@ end
 
 - `vagrant status`
 
-- `vagrant ssh`
+- `vagrant ssh` + name of machine : connect to machine by SSH
 
 - `vagrant halt`: stops the vagrant machine
 
@@ -42,3 +50,156 @@ end
 ## Kubernetes (K8s)
 
 Kubernetes (K8s) is an open-source container orchestration system that automates the deployment, scaling, and management of containerized applications.
+
+### Kubernetes Architecture
+
+#### Kubernetes cluster architecture:
+
+- Master Server (Master node): Control Plane, Responsible for Kubernetes 'State' environment, it's made up of 4 key components:
+  - Kube-API Server: Frontend for Kubernetes control plane, All changes go through the API
+  - Kube-Scheduler: Watched for newly created pods with no assigned nodes, Assigns Pods to Worker Servers, Accounts for factors like CPU, System Architecture and Policies.
+  - Kube-Controllers: Kubernetes have many control managers which are responsible for the state of cluster. It's the controller's job to move Kubernetes state towards what's known as the desired state.
+  - EtcD: Cluster Config Data saved to EtcD, which used as shared storage between nodes, Distributed key-value storage that all control nodes can access
+
+- Worker Nodes: Responsible for 'Workload' of running containers, it's made up of following components:
+  - Runtimes: software responsible for running containers
+  - Kubelet: an agent that runs on each node in cluster responsible for making sure that containers are running in a pod
+  - Kube-Proxy: network agent responsible for maintaining network rules for communication between container pods
+
+#### Logical components
+
+- Pods & Manifests:
+  - Pods are the smallest deployable unit that we can create and manage in Kubernetes. A pod is a group of one or more containers with shared storage and network resources and specification for how to run containers.
+
+  - manifest files: `yml` files to create pod (similar with Docker-compose)
+
+- Deployments & ReplicaSets:
+  - Deployments allow easy management of pods
+  - Enable scaling through ReplicaSets as well as Rollouts/Rollbacks
+
+- Services (svc)
+  - Services allow communication to your pods by exposing them as a network service, load balancing incomming connections to pods that can dynamically shift throughout a kubernetes cluster.
+  - Services selects pods based on the criteria specified by its selector (Labels: Tier=Fronend/Backend/etc)
+
+- Volumes, ConfigMaps, Secrets
+  - Volume is a directory (`/var/data/myapp`) which is accessible to the containers in a pod. Data in volume will persist no matter what happens to the containers whether they crash / get restarted or removed, the data will remain. The medium that backs the volume depends on the particular volume type used.
+  - ConfigMaps (cm) and Secrets (secret) are other ways to expose data to containers in a pod.
+    - Both ConfigMaps and Secrets store data in the same way: using Key-Value pairs.
+    - Difference: ConfigMaps are meant for plain text data, used to inject configuration data into pod containers while Secrets use encryped data and used for passwords, API Keys, etc...
+
+### minikube
+
+- Install
+- Commands:
+  - minikube start
+  - minikube status
+  
+
+
+## Part 1: A real two-node cluster with Vagrant + K3s
+
+Goal: understand the control plane / worker split by building it by hand.
+
+Machine	Hostname	IP	K3s role
+Server	tat-nguyS	192.168.56.110	server (control plane: API server, scheduler, etcd/sqlite)
+ServerWorker	tat-nguySW	192.168.56.111	agent (runs workloads, joins the server)
+
+How the join works. The server generates a token at /var/lib/rancher/k3s/server/node-token. The agent needs that token plus K3S_URL=https://192.168.56.110:6443. There are two common ways to pass the token:
+
+Write it into the shared /vagrant folder from the server's provisioning script, then read it from the agent's script.
+Set a fixed K3S_TOKEN yourself in both scripts.
+
+The classic trap. Each VM gets two interfaces:
+
+A NAT interface (10.0.2.15), the same on every VM.
+The private-network interface (192.168.56.x).
+
+K3s will often pick the NAT one. The node then shows the wrong INTERNAL-IP, and pod networking between nodes breaks. Fix it explicitly with --node-ip=192.168.56.110 and --flannel-iface=<your 192.168.56 interface>. The interface is something like enp0s8 or eth1; check it with ip a.
+
+Other requirements decoded:
+
+"Modern practices" + box_url. The HashiCorp box registry isn't guaranteed after 2026. You must either point config.vm.box_url at a .box file the distribution publishes itself, or build your own box with Packer. Check your chosen distro's official download mirrors for Vagrant boxes, and confirm it's the latest stable release.
+Passwordless SSH. vagrant ssh already does this through key-based auth. Make sure you understand which key is used and where it lives.
+kubectl. K3s ships it (k3s kubectl, usually symlinked as kubectl). The kubeconfig lives at /etc/rancher/k3s/k3s.yaml. Use --write-kubeconfig-mode 644 so the vagrant user can read it.
+Resources. 1 CPU and 512 MB–1 GB per VM. In practice 1024 MB is much more comfortable for the server.
+
+Success check: kubectl get nodes -o wide shows both nodes Ready with the 192.168.56.x IPs.
+
+Part 2: Three apps behind one IP (Ingress)
+
+Goal: learn how Kubernetes exposes apps to the outside world. This uses one VM, tat-nguyS, with K3s in server mode.
+
+There are three layers to understand:
+
+Deployment: "run N replicas of this container." app1 and app3 get 1 replica each, and app2 gets 3 (replicas: 3).
+Service (ClusterIP): a stable internal IP and DNS name that load-balances across a Deployment's pods. Pods die and change IPs, but Services don't.
+Ingress: an HTTP router at the cluster edge. K3s's built-in Traefik listens on port 80 of the node and routes by the Host header:
+Host: app1.com → app1 service
+Host: app2.com → app2 service (which spreads requests across the 3 pods)
+anything else → app3, via a rule with no host, or defaultBackend
+
+This is called name-based virtual hosting. One IP serves many sites, and it is exactly how real clusters run dozens of services behind one load balancer.
+
+Test it without touching DNS:
+
+bash
+curl -H "Host: app1.com" 192.168.56.110
+curl -H "Host: app2.com" 192.168.56.110   # refresh a few times, pod name changes
+curl 192.168.56.110                        # app3
+
+Prepare for the defense. The Ingress is deliberately hidden in the subject's screenshots, so be ready to show kubectl get ingress / describe ingress and explain each rule.
+
+Part 3: K3d + Argo CD = GitOps
+
+Goal: continuous deployment, where Git is the source of truth and the cluster follows it automatically.
+
+K3s vs K3d (they will ask):
+
+K3s is a Kubernetes distribution installed directly on a host or VM.
+K3d is a wrapper that runs K3s nodes as Docker containers, so it needs Docker.
+Use K3s for real or edge machines. Use K3d for fast, disposable local or CI clusters.
+
+The flow in the diagram:
+
+You push a change to your public GitHub repo (its name must contain a team login, e.g. tat-nguy-iot).
+Argo CD, running in the argocd namespace, watches that repo. This is a pull model: the cluster pulls from Git, and nothing pushes into the cluster.
+Argo CD notices the manifest changed, for example wil42/playground:v1 → v2, and syncs it into the dev namespace.
+Kubernetes pulls the new image from Docker Hub and rolls the pods.
+
+What you'll build:
+
+An install script in p3/scripts: Docker, k3d, kubectl, and optionally the argocd CLI. It must work from scratch during the defense, so test it on a fresh VM.
+The cluster: k3d cluster create ... with a port mapping if you want to reach the app on the host.
+The namespaces: argocd and dev.
+Argo CD itself: installed from its official manifests.
+An Argo CD Application resource with:
+the repo URL
+the path to the manifests
+destination namespace dev
+syncPolicy.automated (add selfHeal and prune so manual drift gets reverted)
+The app: Wil's wil42/playground image on port 8888 is the easy choice. Reach it with kubectl port-forward or a k3d port mapping, then curl localhost:8888.
+
+The demo: change v1 → v2 in Git, push, and watch Argo CD sync. By default it polls about every 3 minutes, and you can hit "Refresh" in the UI to speed it up. Then curl again and see "v2".
+
+Bonus: Replace GitHub with a local GitLab
+
+Install GitLab (latest version, usually via its Helm chart) in a gitlab namespace inside the cluster. Host your manifests repo there and point Argo CD at GitLab's in-cluster URL instead of GitHub.
+
+It's genuinely heavy, so give the VM plenty of RAM (think 8 GB+ for the VM). Remember it's only graded if p1–p3 are flawless.
+
+Repo layout
+p1/  Vagrantfile, scripts/, confs/
+p2/  Vagrantfile, scripts/, confs/   (k8s YAMLs go in confs)
+p3/  scripts/ (install + setup), confs/ (Argo CD Application, etc.)
+bonus/ scripts/, confs/
+What evaluators really test
+
+Beyond "does it work," they test whether you can explain:
+
+server vs agent
+Pod vs Deployment vs Service vs Ingress
+why replicas matter
+K3s vs K3d
+what GitOps means and why a pull model is safer than pushing kubectl apply from CI
+
+If you can draw the traffic path from browser → Traefik → Service → Pod from memory, you're in good shape.
