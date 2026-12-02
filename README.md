@@ -98,6 +98,8 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
 
 ### kubectl - `k`
 
+`kubectl` is the Kubernetes command-line client.
+
 - set alias: `echo 'alias k=kubectl' >>~/.bashrc`
 - config file: `cat ~/.kube/config`
 - Commands:
@@ -125,7 +127,7 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
 - Deploy simple app
   - k get pods
   - k get pods -n <namespace> (specific pods running in that namespace)
-  - k get pods --all-namespaces
+  - k get pods -A (all namespaces)
   - kubectl create deployment hello-node (-n <namespace>) --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- /agnhost netexec --http-port=8080 
   - k get events : to get everything happenning in kube
   - k describe deploy hello-node -n dev
@@ -171,6 +173,79 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
 - Install: `curl -sfL https://get.k3s.io | sh -`
 - Using: `sudo systemctl status k3s`
 - Stop: `sudo systemctl stop k3s`
+
+Installing K3s: your first practical experience
+Let's start with a single Debian 13 machine.
+
+K3s officially supports modern Linux distributions, including Debian-based systems.
+
+Step 1 — Install K3s
+curl -sfL https://get.k3s.io | sh -
+
+
+This installs K3s as a system service.
+
+Step 2 — Check the service
+sudo systemctl status k3s
+
+
+Step 3 — Check your nodes
+sudo k3s kubectl get nodes
+
+
+Expected output:
+NAME       STATUS   ROLES                  AGE   VERSION
+debian     Ready    control-plane,master   1m    v1.xx.x+k3s
+
+
+Step 4 — Check your Pods
+sudo k3s kubectl get pods -A
+
+
+You should see system components such as:
+- CoreDNS
+- Traefik
+- Local-path-provisioner
+- Metrics-server
+Step 5 — Deploy an application
+sudo k3s kubectl create deployment nginx \
+  --image=nginx:latest
+
+
+Then:
+sudo k3s kubectl get deployments
+sudo k3s kubectl get pods
+
+
+Congratulations: you now have a functional Kubernetes cluster running Nginx.
+
+```bash
+curl -sfL https://get.k3s.io | K3S_URL=https://myserver:6443 K3S_TOKEN=mynodetoken sh -
+```
+
+The official installation guide also explains how to add worker nodes using K3S_URL and K3S_TOKEN.
+- `K3S_TOKEN` : Le K3S_TOKEN est le mot de passe qui permet aux workers de se connecter au serveur.
+- `K3S_URL` : C'est simplement l'adresse à laquelle l'agent va contacter le server pour rejoindre le cluster.
+- `INSTALL_K3S_EXEC` : explicitement à K3s d'écouter sur la bonne IP
+
+
+> `K3S_URL=https://192.168.56.110:6443`
+> - https:// : la connexion est chiffree
+> address : IP de la VM server (VM1)
+> :6443 : port sur lequel l'API Server de K3s ecoute (toujour 6643 par default)
+
+
+
+```bash
+#coté Serveur : 
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --node-ip=192.168.56.110 --bind-address=192.168.56.110” K3S_TOKEN="TestToken42" sh - 
+
+#coté agent/worker : 
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent --node-ip=192.168.56.111" K3S_URL=https://192.168.56.110:6443 K3S_TOKEN="TestToken42" sh - 
+
+--bind-address : IP sur laquelle K3s écoute les connexions
+--node-ip : IP que ce nœud utilise pour communiquer dans le cluster
+```
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 
