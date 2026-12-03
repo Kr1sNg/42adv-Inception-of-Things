@@ -17,9 +17,18 @@ Vagrant.configure("2") do |config|
         --node-ip=192.168.56.110 \
         --bind-address=192.168.56.110 --write-kubeconfig-mode=644" K3S_TOKEN="mynodetoken" sh -
 
-      echo "K3s Server VM is ready!"
+      echo "[server] K3s Server VM is ready!"
 
-      kubectl 
+      until kubectl get nodes 2>/dev/null | grep -q " Ready"; do
+        sleep 2
+      done
+
+      echo "[server] Deploying app-one, app-two, app-three and the Ingress"
+      kubectl apply -f /vagrant/confs/
+
+      echo "alias k='kubectl'" >> /home/vagrant/.bashrc
+      
+      echo "[server] Done"
     SHELL
   end
 end

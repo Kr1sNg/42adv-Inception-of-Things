@@ -138,6 +138,8 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
   - k describe pod <pod-name>
   - kubectl delete deployment hello-node -n dev
 
+  - kubectl port-forward svc/app-two 8080:80 : to view app from browser
+
 - How to access to this app on this pod from outside? => We need Create Service in front of this pod, to access service and service can load balance connections to the containers in this pod:
   - k expose deployment hello-node --type=LoadBalancer --port=8080 (-n dev)
   - k get services (-n dev)
@@ -167,6 +169,10 @@ Kubernetes (K8s) is an open-source container orchestration system that automates
   - minikube image build -t name:1.0 . (in same folder with Dockerfile)
   - minikube image ls
   - minikube image rm <image-name>
+
+- Ingress:
+Make your HTTP (or HTTPS) network service available using a protocol-aware configuration mechanism, that understands web concepts like URIs, hostnames, paths, and more. The Ingress concept lets you map traffic to different backends based on rules you define via the Kubernetes API.
+
 
 ### k3s
 
