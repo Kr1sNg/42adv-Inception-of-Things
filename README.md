@@ -278,17 +278,35 @@ k3d runs lightweight k3s clusters inside Docker containers for fast spin-up and 
   ```
 
 - Commands:
-  - k3d cluster create iot -p "8888:8888@loadbalancer"
+  - k3d cluster create p2 -p "8888:8888@loadbalancer"
   - k3d cluster list
-  - k3d cluster stop iot    # free resources without deleting
-  - k3d cluster start iot
-  - k3d cluster delete iot  # remove it completely
+  - k3d cluster stop p2    # free resources without deleting
+  - k3d cluster start p2
+  - k3d cluster delete p2  # remove it completely
 
   - k config current-context : to check we are in which cluster to run manifest files...
   - kubectl config get-contexts              # list every cluster; the * marks the active one
   - kubectl config use-context <cluster-name>       # switch to another one (use a name from the list)
 
+- Map host port 80 straight to Traefik's port 80
+  - k3d cluster edit p2 --port-add "80:80@loadbalancer"
+  - k3d cluster edit p2 --port-delete "8888:8888@loadbalancer"
+Or create directly when creating cluster
+  - k3d cluster create p2 -p "80:80@loadbalancer"
+Check:
+  - docker ps --filter name=serverlb --format "{{.Names}}  {{.Ports}}"   # should now show 80->80
 
+### Part 3:
+
+- Create cluster
+  `k3d cluster create p3 -p "8888:8888@loadbalancer"`
+- Make sure that we are in this cluster
+  `k config get-contexts`
+- Create namespaces
+  `create namespace argocd`
+  `create namespace dev`
+- Check if we have 2 namespaces
+  `k get ns`
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 
