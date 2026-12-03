@@ -253,6 +253,43 @@ curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent --node-ip=192.168.56.111"
 --node-ip : IP que ce nœud utilise pour communiquer dans le cluster
 ```
 
+### k3d
+
+k3d runs lightweight k3s clusters inside Docker containers for fast spin-up and low memory use, while minikube runs full upstream Kubernetes inside a VM or container with rich built-in add-ons. 
+
+- Install:
+  - Install `kubectl` first:
+
+  ```bash
+    VER=$(curl -Ls https://dl.k8s.io/release/stable.txt)
+    curl -LO "https://dl.k8s.io/release/${VER}/bin/linux/amd64/kubectl"
+    sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    rm kubectl
+    kubectl version --client
+  ```
+
+  - Download k3d:
+  
+  ```bash
+    curl -Lo k3d https://github.com/k3d-io/k3d/releases/latest/download/k3d-linux-amd64
+    sudo install -m 0755 k3d /usr/local/bin/k3d
+    rm k3d
+    k3d version
+  ```
+
+- Commands:
+  - k3d cluster create iot -p "8888:8888@loadbalancer"
+  - k3d cluster list
+  - k3d cluster stop iot    # free resources without deleting
+  - k3d cluster start iot
+  - k3d cluster delete iot  # remove it completely
+
+  - k config current-context : to check we are in which cluster to run manifest files...
+  - kubectl config get-contexts              # list every cluster; the * marks the active one
+  - kubectl config use-context <cluster-name>       # switch to another one (use a name from the list)
+
+
+
 ## Part 1: A real two-node cluster with Vagrant + K3s
 
 Goal: understand the control plane / worker split by building it by hand.
