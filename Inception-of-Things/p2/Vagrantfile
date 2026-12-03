@@ -1,0 +1,25 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-26.04"
+  # config.vm.box_url = "https://vagrantcloud.com/api/v2/vagrant/ubuntu/jammy64"
+
+  # VM1
+  config.vm.define "tat-nguyS" do |control|
+    control.vm.hostname = "tat-nguyS"
+    control.vm.network "private_network", ip: "192.168.56.110"
+    control.vm.provider :virtualbox do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+    control.vm.provision "shell", inline: <<-SHELL
+      apt-get update && apt-get install -y net-tools
+
+      curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server \
+        --node-ip=192.168.56.110 \
+        --bind-address=192.168.56.110 --write-kubeconfig-mode=644" K3S_TOKEN="mynodetoken" sh -
+
+      echo "K3s Server VM is ready!"
+
+      kubectl 
+    SHELL
+  end
+end
