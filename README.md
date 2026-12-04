@@ -288,6 +288,8 @@ k3d runs lightweight k3s clusters inside Docker containers for fast spin-up and 
   - kubectl config get-contexts              # list every cluster; the * marks the active one
   - kubectl config use-context <cluster-name>       # switch to another one (use a name from the list)
 
+  - k get pods -A --context k3d-p2 : get pods of a cluster without changing current cluster
+
 - Map host port 80 straight to Traefik's port 80
   - k3d cluster edit p2 --port-add "80:80@loadbalancer"
   - k3d cluster edit p2 --port-delete "8888:8888@loadbalancer"
@@ -307,6 +309,7 @@ Check:
   `create namespace dev`
 - Check if we have 2 namespaces
   `k get ns`
+- Then continue create ArgoCD (in ArgoCD part)
 
 ## GitOps
 
@@ -358,8 +361,9 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
     ```
 
 - Config in file (`application.yml`)
-
   - path: Point it at a folder that contains only the app manifests (`deployment.yml`), not `application.yml` itself
+
+  apply: k apply -f /path/to/application.yml
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 

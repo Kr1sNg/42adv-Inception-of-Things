@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: development
+  name: bonus
   namespace: argocd
 spec:
   sourceRepos:
@@ -19,7 +19,7 @@ metadata:
   name: argocd-app
   namespace: argocd
 spec:
-  project: development
+  project: bonus
   source:
     repoURL: https://github.com/Kr1sNg/42adv-Inception-of-Things.git
     targetRevision: HEAD
