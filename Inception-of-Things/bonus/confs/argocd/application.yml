@@ -23,7 +23,7 @@ spec:
   source:
     repoURL: https://github.com/Kr1sNg/42adv-Inception-of-Things.git
     targetRevision: HEAD
-    path: Inception-of-Things/p3/confs/app
+    path: Inception-of-Things/bonus/confs/app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
