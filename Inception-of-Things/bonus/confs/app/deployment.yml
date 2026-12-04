@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tat-playground-bonus
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tat-playground-bonus
+  template:
+    metadata:
+      labels:
+        app: tat-playground-bonus
+    spec:
+      containers:
+        - name: tat-playground-bonus
+          image: wil42/playground:v1
+          ports:
+            - containerPort: 8888
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tat-playground-bonus
+  namespace: dev
+spec:
+  type: LoadBalancer
+  selector:
+    app: tat-playground-bonus
+  ports:
+    - port: 8888
+      targetPort: 8888
