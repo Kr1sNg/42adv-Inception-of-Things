@@ -308,6 +308,59 @@ Check:
 - Check if we have 2 namespaces
   `k get ns`
 
+## GitOps
+
+ GitOps is an operational framework that uses Git repositories as the single source of truth to declaratively manage and automate infrastructure and application deployments. Changes happen through Git pull requests, and automated agents reconcile live environments to match the declared state in Git.
+
+Push vs Pull deployment
+- Push:
+`[Developer] --push--> [Git repo] --trigger--> [CI/CD pipeline (Jenskins, Github Actions)] --PUSH--> [Cluster (Kubernetes/VM...)]`
+
+- Pull:
+`[Developer] --push--> [Git repo] <--PULL-- [CLUSTER: [GitOps agent (ArgoCD/Flux)] --apply--> [Workload (pods/services,...)]]`
+
+=> Sécurité : avec le push, vos credentials Kubernetes doivent vivre quelque part dans votre CI/CD (secrets GitHub Actions, variables Jenkins…). Avec le pull, l'agent tourne dans le cluster et s'authentifie localement — aucune credential n'est exposée à l'extérieur.
+
+=> Détection de drift : si quelqu'un modifie manuellement une ressource dans le cluster (un kubectl edit direct), le pull model s'en aperçoit immédiatement et remet l'état souhaité. Le push model ne s'en rend compte que lors du prochain déploiement.
+
+=> Résilience réseau : l'agent pull depuis Git, donc c'est le cluster qui initie la connexion sortante vers GitHub/GitLab. Aucun accès entrant vers le cluster n'est nécessaire — pratique derrière un firewall strict.
+
+
+
+## Argo CD
+
+Argo CD is a declarative, GitOps continuous delivery tool for Kubernetes that keeps cluster states aligned with configurations stored in Git repositories.
+
+`Git as source of truth`
+
+### Install & Config
+
+This will create a new `argocd` namespace for ArgoCD service and app resource
+
+```
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+- Le service “argocd-server” est le service qui nous permet de voir et manipuler ArgoCD via son interface web. Ce service est accessible via le port 80 ou 443 du cluster. Il faut donc faire un forward_port pour y accéder depuis ma machine hôte.
+
+```
+kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "LoadBalancer"}}'
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+
+- Se connecter:
+  username: `admin`
+  pass: 
+  
+    ```bash
+    kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
+    ```
+
+- Config in file (`application.yml`)
+
+  - path: Point it at a folder that contains only the app manifests (`deployment.yml`), not `application.yml` itself
+
 ## Part 1: A real two-node cluster with Vagrant + K3s
 
 Goal: understand the control plane / worker split by building it by hand.
