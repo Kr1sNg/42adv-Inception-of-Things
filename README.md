@@ -348,7 +348,8 @@ kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubuse
 - Le service “argocd-server” est le service qui nous permet de voir et manipuler ArgoCD via son interface web. Ce service est accessible via le port 80 ou 443 du cluster. Il faut donc faire un forward_port pour y accéder depuis ma machine hôte.
 
 ```
-kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "LoadBalancer"}}'
+<!-- kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "LoadBalancer"}}' -->
+<!-- just do port-forward directly, don't need change port type -->
 kubectl port-forward svc/argocd-server -n argocd 8080:443
 ```
 
@@ -361,9 +362,31 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
     ```
 
 - Config in file (`application.yml`)
-  - path: Point it at a folder that contains only the app manifests (`deployment.yml`), not `application.yml` itself
+  - path (of survey): Point it at a folder that contains only the app manifests (`deployment.yml`), not ArgoCD config file `application.yml` itself
 
   apply: k apply -f /path/to/application.yml
+
+### Traefik
+
+Traefik (pronounced "traffic") is an open-source reverse proxy, load balancer, and Kubernetes ingress controller built in Go.
+
+Traefik breaks traffic handling down into five core pieces:
+• Entrypoints: The network ports Traefik listens on (such as 80 for HTTP or 443 for HTTPS).
+• Providers: Integrations (Docker, Kubernetes, Consul, Nomad, file configs) that watch your environment and supply dynamic configuration.
+• Routers: Rules that match incoming requests—by domain, path prefix, headers, or TLS—and send them where they belong.
+• Middlewares: Request/response transformers or guards, such as rate limiting, path stripping, authentication, headers, or circuit breakers.
+• Services: The backend targets that receive the traffic, complete with load balancing and health checks.
+
+
+## GitLab
+
+- Based on part 3
+- Create namespace `gitlab`
+
+### GitLab - A complete HomeLab deployment
+
+
+
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 
