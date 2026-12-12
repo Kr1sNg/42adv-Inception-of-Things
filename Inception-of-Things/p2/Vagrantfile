@@ -1,8 +1,8 @@
 # Need to use Port-Forward from VS Code: Port: 192.168.56.110:80 -> Forwarded Address: localhost:80
 Vagrant.configure("2") do |config|
   config.vm.box = "debian/trixie64"
-  config.vm.synced_folder ".", "/vagrant", type: "rsync"
-
+  config.vm.synced_folder ".", "/vagrant", type: "rsync", rsync__exclude: [".git/", ".vagrant/"]
+  
   # VM
   config.vm.define "tat-nguyS" do |control|
     control.vm.hostname = "tat-nguyS"
@@ -16,7 +16,7 @@ Vagrant.configure("2") do |config|
 
       curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server \
         --node-ip=192.168.56.110 \
-        --bind-address=192.168.56.110 --write-kubeconfig-mode=644" K3S_TOKEN="mynodetoken" sh -
+        --write-kubeconfig-mode=644" sh -
 
       echo "[server] K3s Server VM is ready!"
 
