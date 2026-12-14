@@ -305,8 +305,8 @@ Check:
 - Make sure that we are in this cluster
   `k config get-contexts`
 - Create namespaces
-  `create namespace argocd`
-  `create namespace dev`
+  `kubectl create namespace argocd 2>/dev/null || true`   # ignore the error
+  `kubectl create namespace dev 2>/dev/null || true`
 - Check if we have 2 namespaces
   `k get ns`
 - Then continue create ArgoCD (in ArgoCD part)
@@ -350,7 +350,7 @@ kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubuse
 ```
 <!-- kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "LoadBalancer"}}' -->
 <!-- just do port-forward directly, don't need change port type -->
-kubectl port-forward svc/argocd-server -n argocd 8080:443
+kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 0.0.0.0
 ```
 
 - Se connecter:
@@ -364,7 +364,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443
 - Config in file (`application.yml`)
   - path (of survey): Point it at a folder that contains only the app manifests (`deployment.yml`), not ArgoCD config file `application.yml` itself
 
-  apply: k apply -f /path/to/application.yml
+  apply: `k apply -f /path/to/argocd/application.yml`
 
 ### Traefik
 
