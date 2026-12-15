@@ -6,11 +6,13 @@ Vagrant.configure("2") do |config|
   # VM
   config.vm.define "bonus" do |control|
     control.vm.hostname = "tat-nguyS"
-    control.vm.network "forwarded_port", guest: 8888, host: 8888
-    control.vm.network "forwarded_port", guest: 8080, host: 8080
+    control.vm.network "forwarded_port", guest: 8888, host: 8888  # playground app
+    control.vm.network "forwarded_port", guest: 8080, host: 8080  # Argo CD UI
+    control.vm.network "forwarded_port", guest: 8181, host: 8181  # GitLab UI + git
     control.vm.provider :libvirt do |vb|
-      vb.memory = 8192
+      vb.memory = 5120
       vb.cpus = 4
+      vb.machine_virtual_size = 40
     end
     control.vm.provision "shell", path: "scripts/install.sh"
   end

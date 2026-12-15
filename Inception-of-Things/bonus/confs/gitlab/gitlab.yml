@@ -10,7 +10,7 @@ metadata:
   namespace: gitlab
 type: Opaque
 stringData:
-  password: "BonusGitLab"
+  password: "BonusGitLab2026"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -34,7 +34,7 @@ spec:
     requests:
       storage: 10Gi
 ---
-apiVersion: v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: gitlab
@@ -55,8 +55,69 @@ spec:
         - name: gitlab
           image: gitlab/gitlab-ce:19.6.3-ce.0
           ports:
-            - name: https
+            - name: http
               containerPort: 80
           env:
-            -
-    
+            - name: GITLAB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gitlab-root
+                  key: password
+            - name: GITLAB_OMNIBUS_CONFIG
+              value: |
+                external_url 'http://localhost:8181'
+                nginx['listen_port'] = 80
+                nginx['listen_https'] = false
+                gitlab_rails['monitoring_whitelist'] = ['0.0.0.0/0']
+                gitlab_rails['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000' }
+                gitaly['configuration'] = { concurrency: [{ rpc: '/gitaly.SmartHTTPService/PostReceivePack', max_per_repo: 3 }, { rpc: '/gitaly.SSHService/SSHUploadPack', max_per_repo: 3 }] }
+                puma['worker_processes'] = 0
+                sidekiq['concurrency'] = 5
+                prometheus_monitoring['enable'] = false
+                gitlab_kas['enable'] = false
+                letsencrypt['enable'] = false
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+            limits:
+              memory: 6Gi
+          volumeMounts:
+            - { name: config, mountPath: /etc/gitlab }
+            - { name: data,   mountPath: /var/opt/gitlab }
+            - { name: logs,   mountPath: /var/log/gitlab }
+            - { name: shm,    mountPath: /dev/shm }
+          startupProbe:
+            httpGet: { path: /-/readiness, port: http }
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: { path: /-/readiness, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /-/liveness, port: http }
+            periodSeconds: 20
+            failureThreshold: 5
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: gitlab-config }
+        - name: data
+          persistentVolumeClaim: { claimName: gitlab-data }
+        - name: logs
+          emptyDir: {}
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitlab
+  namespace: gitlab
+spec:
+  type: LoadBalancer
+  selector:
+    app: gitlab
+  ports:
+    - name: http
+      port: 8181
+      targetPort: http

@@ -47,6 +47,9 @@ end
 
 - `vagrant global-status`
 
+- `vagrant rsync <vm-name>`        # copy the fixed file into /vagrant
+- `vagrant provision <vm-name>`    # re-runs install.sh; the cluster/Argo CD steps are skipped or re-applied safely
+
 ## Kubernetes (K8s)
 
 Kubernetes (K8s) is an open-source container orchestration system that automates the deployment, scaling, and management of containerized applications.
@@ -400,6 +403,12 @@ Traefik breaks traffic handling down into five core pieces:
 
 GitLab needs about 4 GB of RAM just for itself. If Part 3 runs inside your Vagrant VM, give the VM at least 8 GB and 4 CPUs.
 
+Port  | Path
+|---|---
+8888	| Browser → Vagrant → k3d load balancer → app Service (LoadBalancer)
+8181	| Browser → Vagrant → k3d load balancer → GitLab Service (LoadBalancer)
+8080	| Browser → Vagrant → kubectl port-forward → Argo CD pod
+```
 
 ## Part 1: A real two-node cluster with Vagrant + K3s
 

@@ -10,7 +10,7 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
+    - http://gitlab.gitlab.svc.cluster.local/root/tat-nguy-bonus.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: dev
@@ -26,9 +26,9 @@ metadata:
 spec:
   project: development
   source:
-    repoURL: https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
+    repoURL: http://gitlab.gitlab.svc.cluster.local/root/tat-nguy-iot.git
     targetRevision: HEAD
-    path: Inception-of-Things/p3/confs/app
+    path: Inception-of-Things/bonus/confs/app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev

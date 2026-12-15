@@ -54,7 +54,7 @@ chown -R vagrant:vagrant /home/vagrant/.kube
 echo "==> Create 2 namespaces 'argocd' and 'dev'"
 kubectl create namespace argocd 2>/dev/null || true
 kubectl create namespace dev 2>/dev/null || true
-kubectl get namespaces || grep argocd
+kubectl get namespaces | grep -E 'argocd|dev'
 
 # install argoCD
 echo "==> install Argo CD"
