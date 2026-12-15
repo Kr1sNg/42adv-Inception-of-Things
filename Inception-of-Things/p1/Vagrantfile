@@ -10,15 +10,6 @@ Vagrant.configure("2") do |config|
       vb.memory = 1024
       vb.cpus = 2
     end
-    # control.vm.provision "shell", inline: <<-SHELL
-    #   apt-get update && apt-get install -y curl
-
-    #   curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server \
-    #     --node-ip=192.168.56.110 \
-    #     --bind-address=192.168.56.110 --write-kubeconfig-mode=644" K3S_TOKEN="mynodetoken" sh -
-
-    #   echo "[server] K3s Server VM is ready!"
-    # SHELL
     control.vm.provision "shell", path: "scripts/server.sh"
   end
 
@@ -30,18 +21,6 @@ Vagrant.configure("2") do |config|
       vb.memory = 512
       vb.cpus = 1
     end
-    # control.vm.provision "shell", inline: <<-SHELL
-    #   apt-get update && apt-get install -y curl
-
-    #   until curl -sk https://192.168.56.110:6443/ping | grep -q pong; do
-    #     echo "[worker] waiting for server..."; sleep 3
-    #   done
-      
-    #   curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent \
-    #     --node-ip=192.168.56.111" K3S_URL=https://192.168.56.110:6443 K3S_TOKEN="mynodetoken" sh -
-      
-    #   echo "[worker] K3s ServerWorker VM is ready!"
-    # SHELL
     control.vm.provision "shell", path: "scripts/worker.sh"
   end
 end

@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
+    - https://github.com/Spike-hd/hduflos-iot.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: dev
@@ -21,9 +21,9 @@ metadata:
 spec:
   project: development
   source:
-    repoURL: https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
+    repoURL: https://github.com/Spike-hd/hduflos-iot.git
     targetRevision: HEAD
-    path: Inception-of-Things/p3/confs/app
+    path: .
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
