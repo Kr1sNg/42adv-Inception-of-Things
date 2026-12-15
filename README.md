@@ -385,7 +385,20 @@ Traefik breaks traffic handling down into five core pieces:
 
 ### GitLab - A complete HomeLab deployment
 
+#### GitLab Architecture
 
+- 1 GitLab Instance (or GitLab Server):
+  - Hosts application code and pipeline configuration
+  - GitLab configurations
+  - Manages pipeline executions
+  => GitLab is the platform where you store your repositories and manage pipelines.
+
+- Multiple GitLab Runners: separated machines connected to GitLab server machine
+  - Agents that run the CI/CD jobs
+  - GitLab Server assigns pipeline jobs to available Runners
+  => GitLab Runner executes the jobs defined in `.gitlab-ci.yml`.
+
+GitLab needs about 4 GB of RAM just for itself. If Part 3 runs inside your Vagrant VM, give the VM at least 8 GB and 4 CPUs.
 
 
 ## Part 1: A real two-node cluster with Vagrant + K3s

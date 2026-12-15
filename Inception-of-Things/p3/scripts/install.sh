@@ -41,7 +41,7 @@ echo "==> Versions"
 docker --version
 kubectl version --client
 k3d version
-echo "alias k='kubectl'" >> /home/vagrant/.bashrc
+grep -q "alias k=" /home/vagrant/.bashrc || echo "alias k='kubectl'" >> /home/vagrant/.bashrc
 
 # create cluster & config
 echo "==> Create cluster & config"

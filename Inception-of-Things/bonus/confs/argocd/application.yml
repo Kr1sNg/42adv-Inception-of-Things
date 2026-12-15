@@ -1,11 +1,16 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: bonus
+  name: development
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/Kr1sNg/42adv-Inception-of-Things.git
+    - https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: dev
@@ -19,11 +24,11 @@ metadata:
   name: argocd-app
   namespace: argocd
 spec:
-  project: bonus
+  project: development
   source:
-    repoURL: https://github.com/Kr1sNg/42adv-Inception-of-Things.git
+    repoURL: https://github.com/Kr1sNg/tat-nguy_42adv-Inception-of-Things.git
     targetRevision: HEAD
-    path: Inception-of-Things/bonus/confs/app
+    path: Inception-of-Things/p3/confs/app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev

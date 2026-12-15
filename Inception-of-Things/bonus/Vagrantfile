@@ -1,0 +1,17 @@
+# Need to use Port-Forward from VS Code: Port: 192.168.56.110:80 -> Forwarded Address: localhost:80
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/trixie64"
+  config.vm.synced_folder ".", "/vagrant", type: "rsync", rsync__exclude: [".git/", ".vagrant/"]
+
+  # VM
+  config.vm.define "bonus" do |control|
+    control.vm.hostname = "tat-nguyS"
+    control.vm.network "forwarded_port", guest: 8888, host: 8888
+    control.vm.network "forwarded_port", guest: 8080, host: 8080
+    control.vm.provider :libvirt do |vb|
+      vb.memory = 8192
+      vb.cpus = 4
+    end
+    control.vm.provision "shell", path: "scripts/install.sh"
+  end
+end
